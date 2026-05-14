@@ -1,0 +1,105 @@
+<% locals.active = 'users'; %>
+<div class="page-header">
+  <h2><i class="bi bi-person-<%= editUser ? 'gear' : 'plus' %>"></i> <%= editUser ? 'แก้ไขผู้ใช้' : 'เพิ่มผู้ใช้ใหม่' %></h2>
+  <p><%= editUser ? 'แก้ไขข้อมูลผู้ใช้ ' + editUser.name : 'สร้างบัญชีผู้ใช้ใหม่ในระบบ' %></p>
+</div>
+
+<div class="row">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header">
+        <h5><i class="bi bi-person-vcard me-2"></i>ข้อมูลผู้ใช้</h5>
+      </div>
+      <div class="card-body">
+        <form action="<%= editUser ? '/admin/users/' + editUser.id : '/admin/users' %>" method="POST">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">รหัสพนักงาน</label>
+              <input type="text" class="form-control" name="employee_id" value="<%= editUser ? editUser.employee_id || '' : '' %>" placeholder="EMP001">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">ชื่อ-นามสกุล <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" name="name" value="<%= editUser ? editUser.name : '' %>" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">อีเมล <span class="text-danger">*</span></label>
+              <input type="email" class="form-control" name="email" value="<%= editUser ? editUser.email : '' %>" required placeholder="user@company.com">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">รหัสผ่าน <%= editUser ? '' : '<span class="text-danger">*</span>' %></label>
+              <input type="password" class="form-control" name="password" <%= editUser ? '' : 'required' %> minlength="6" placeholder="<%= editUser ? 'เว้นว่างถ้าไม่เปลี่ยน' : 'อย่างน้อย 6 ตัวอักษร' %>">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">แผนก</label>
+              <select class="form-select" name="department">
+                <option value="">-- เลือกแผนก --</option>
+                <% const depts = ['IT Department', 'Finance', 'Accounting', 'HR', 'Sales', 'Marketing', 'Operations', 'Legal', 'Management']; %>
+                <% depts.forEach(d => { %>
+                <option value="<%= d %>" <%= editUser && editUser.department === d ? 'selected' : '' %>><%= d %></option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">เบอร์โทร</label>
+              <input type="text" class="form-control" name="phone" value="<%= editUser ? editUser.phone || '' : '' %>" placeholder="081-xxx-xxxx">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">บทบาท <span class="text-danger">*</span></label>
+              <select class="form-select" name="role" required>
+                <option value="user" <%= editUser && editUser.role === 'user' ? 'selected' : '' %>>👤 ผู้ใช้งาน — แจ้งซ่อมได้อย่างเดียว</option>
+                <option value="technician" <%= editUser && editUser.role === 'technician' ? 'selected' : '' %>>🔧 ช่างเทคนิค — รับงานและจัดการ ticket</option>
+                <option value="admin" <%= editUser && editUser.role === 'admin' ? 'selected' : '' %>>🛡️ ผู้ดูแลระบบ — จัดการทุกอย่าง</option>
+              </select>
+            </div>
+            <% if (editUser) { %>
+            <div class="col-md-6">
+              <label class="form-label">สถานะ</label>
+              <div class="form-check form-switch mt-2">
+                <input class="form-check-input" type="checkbox" name="is_active" value="1" id="isActive" <%= editUser.is_active ? 'checked' : '' %> style="width:3em;height:1.5em;">
+                <label class="form-check-label ms-2" for="isActive">
+                  <span id="activeLabel"><%= editUser.is_active ? '✅ เปิดใช้งาน' : '❌ ปิดใช้งาน' %></span>
+                </label>
+              </div>
+            </div>
+            <% } %>
+          </div>
+
+          <hr class="my-4">
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check-lg me-1"></i> <%= editUser ? 'บันทึกการแก้ไข' : 'สร้างผู้ใช้' %></button>
+            <a href="/admin/users" class="btn btn-outline-secondary px-4">ยกเลิก</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card" style="border-left: 4px solid var(--secondary);">
+      <div class="card-header"><h5><i class="bi bi-info-circle me-2"></i>คำอธิบายบทบาท</h5></div>
+      <div class="card-body">
+        <div class="mb-3">
+          <strong class="d-block mb-1">👤 ผู้ใช้งาน (User)</strong>
+          <small class="text-muted">สร้างใบแจ้งซ่อม, ดูสถานะของตัวเอง, เพิ่มความคิดเห็น</small>
+        </div>
+        <div class="mb-3">
+          <strong class="d-block mb-1">🔧 ช่างเทคนิค (Technician)</strong>
+          <small class="text-muted">ดู ticket ทั้งหมด, เปลี่ยนสถานะ, มอบหมายงาน, บันทึกภายใน</small>
+        </div>
+        <div>
+          <strong class="d-block mb-1">🛡️ ผู้ดูแลระบบ (Admin)</strong>
+          <small class="text-muted">จัดการผู้ใช้, ดูสถิติ, ออกรายงาน, ทำได้ทุกอย่าง</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<% if (editUser) { %>
+<script>
+document.getElementById('isActive').addEventListener('change', function() {
+  document.getElementById('activeLabel').textContent = this.checked ? '✅ เปิดใช้งาน' : '❌ ปิดใช้งาน';
+});
+</script>
+<% } %>

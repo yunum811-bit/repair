@@ -1,0 +1,202 @@
+<% locals.active = 'tickets'; %>
+<%
+const statusMap = { 'open': 'เปิด', 'in_progress': 'กำลังดำเนินการ', 'waiting_parts': 'รออะไหล่', 'resolved': 'แก้ไขแล้ว', 'closed': 'ปิดงาน', 'cancelled': 'ยกเลิก' };
+const priorityMap = { 'critical': 'เร่งด่วนมาก', 'high': 'สูง', 'medium': 'ปานกลาง', 'low': 'ต่ำ' };
+const statusColor = { 'open': 'primary', 'in_progress': 'warning', 'waiting_parts': 'info', 'resolved': 'success', 'closed': 'secondary', 'cancelled': 'danger' };
+const priorityColor = { 'critical': 'danger', 'high': 'warning', 'medium': 'info', 'low': 'secondary' };
+const statusIcon = { 'open': 'inbox', 'in_progress': 'arrow-repeat', 'waiting_parts': 'hourglass-split', 'resolved': 'check-circle', 'closed': 'lock', 'cancelled': 'x-circle' };
+%>
+
+<div class="page-header d-flex justify-content-between align-items-start flex-wrap gap-2">
+  <div>
+    <div class="d-flex align-items-center gap-2 mb-1">
+      <h2 class="mb-0">#<%= ticket.ticket_number %></h2>
+      <span class="badge bg-<%= statusColor[ticket.status] %>"><i class="bi bi-<%= statusIcon[ticket.status] %> me-1"></i><%= statusMap[ticket.status] %></span>
+      <span class="badge bg-<%= priorityColor[ticket.priority] %>"><%= priorityMap[ticket.priority] %></span>
+    </div>
+    <p class="mb-0"><%= ticket.title %></p>
+  </div>
+  <a href="/tickets" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i> กลับ</a>
+</div>
+
+<div class="row g-4">
+  <!-- Main Content -->
+  <div class="col-lg-8">
+    <!-- Ticket Description -->
+    <div class="card mb-4">
+      <div class="card-header">
+        <h5><i class="bi bi-file-text me-2"></i>รายละเอียดปัญหา</h5>
+      </div>
+      <div class="card-body">
+        <div style="white-space: pre-wrap; line-height: 1.8; color: var(--text-primary);"><%= ticket.description %></div>
+        <% if (ticket.attachment) { %>
+        <div class="mt-4 p-3 rounded" style="background: var(--body-bg);">
+          <i class="bi bi-paperclip me-1"></i> <strong>ไฟล์แนบ:</strong>
+          <a href="/uploads/<%= ticket.attachment %>" target="_blank" class="btn btn-sm btn-outline-primary ms-2">
+            <i class="bi bi-download me-1"></i> <%= ticket.attachment %>
+          </a>
+        </div>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Actions (Admin/Technician) -->
+    <% if (user.role === 'admin' || user.role === 'technician') { %>
+    <div class="card mb-4" style="border-left: 4px solid var(--primary);">
+      <div class="card-header"><h5><i class="bi bi-gear me-2"></i>จัดการงาน</h5></div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <form action="/tickets/<%= ticket.id %>/status" method="POST">
+              <label class="form-label fw-semibold">เปลี่ยนสถานะ</label>
+              <div class="input-group">
+                <select class="form-select" name="status">
+                  <option value="open" <%= ticket.status === 'open' ? 'selected' : '' %>>📋 เปิด</option>
+                  <option value="in_progress" <%= ticket.status === 'in_progress' ? 'selected' : '' %>>🔄 กำลังดำเนินการ</option>
+                  <option value="waiting_parts" <%= ticket.status === 'waiting_parts' ? 'selected' : '' %>>⏳ รออะไหล่</option>
+                  <option value="resolved" <%= ticket.status === 'resolved' ? 'selected' : '' %>>✅ แก้ไขแล้ว</option>
+                  <option value="closed" <%= ticket.status === 'closed' ? 'selected' : '' %>>🔒 ปิดงาน</option>
+                  <option value="cancelled" <%= ticket.status === 'cancelled' ? 'selected' : '' %>>❌ ยกเลิก</option>
+                </select>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i></button>
+              </div>
+            </form>
+          </div>
+          <div class="col-md-6">
+            <form action="/tickets/<%= ticket.id %>/assign" method="POST">
+              <label class="form-label fw-semibold">มอบหมายให้</label>
+              <div class="input-group">
+                <select class="form-select" name="assigned_to" required>
+                  <option value="">-- เลือกช่างเทคนิค --</option>
+                  <% technicians.forEach(tech => { %>
+                  <option value="<%= tech.id %>" <%= ticket.assigned_to === tech.id ? 'selected' : '' %>><%= tech.name %></option>
+                  <% }) %>
+                </select>
+                <button type="submit" class="btn btn-warning text-white"><i class="bi bi-person-check"></i></button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    <% } %>
+
+    <!-- Comments -->
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5><i class="bi bi-chat-dots me-2"></i>ความคิดเห็น</h5>
+        <span class="badge bg-secondary rounded-pill"><%= comments.length %></span>
+      </div>
+      <div class="card-body">
+        <% if (comments.length === 0) { %>
+        <div class="text-center py-4">
+          <i class="bi bi-chat" style="font-size: 2.5rem; opacity: 0.2;"></i>
+          <p class="text-muted mt-2">ยังไม่มีความคิดเห็น</p>
+        </div>
+        <% } else { %>
+        <div class="mb-4">
+          <% comments.forEach(comment => { %>
+          <div class="comment-item mb-3 p-3 rounded <%= comment.is_internal ? 'comment-internal' : '' %>">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div class="d-flex align-items-center gap-2">
+                <div style="width:32px;height:32px;border-radius:50%;background:var(--primary);color:white;display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:600;">
+                  <%= comment.user_name.charAt(0) %>
+                </div>
+                <div>
+                  <strong style="font-size:0.9rem;"><%= comment.user_name %></strong>
+                  <% if (comment.user_role !== 'user') { %><span class="badge bg-info ms-1" style="font-size:0.65rem;"><%= comment.user_role === 'admin' ? 'Admin' : 'Tech' %></span><% } %>
+                  <% if (comment.is_internal) { %><span class="badge bg-warning ms-1" style="font-size:0.65rem;">ภายใน</span><% } %>
+                </div>
+              </div>
+              <small class="text-muted"><%= new Date(comment.created_at).toLocaleString('th-TH', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) %></small>
+            </div>
+            <div style="white-space: pre-wrap; padding-left: 44px; font-size: 0.9rem;"><%= comment.content %></div>
+            <% if (comment.attachment) { %>
+            <div style="padding-left: 44px; margin-top: 8px;">
+              <a href="/uploads/<%= comment.attachment %>" target="_blank" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-paperclip me-1"></i> ไฟล์แนบ
+              </a>
+            </div>
+            <% } %>
+          </div>
+          <% }) %>
+        </div>
+        <% } %>
+
+        <!-- Add Comment Form -->
+        <div class="border-top pt-4">
+          <form action="/tickets/<%= ticket.id %>/comment" method="POST" enctype="multipart/form-data">
+            <div class="mb-3">
+              <label class="form-label fw-semibold">เพิ่มความคิดเห็น</label>
+              <textarea class="form-control" name="content" rows="3" placeholder="พิมพ์ความคิดเห็นหรืออัปเดตสถานะ..." required></textarea>
+            </div>
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+              <div class="d-flex align-items-center gap-3">
+                <input type="file" class="form-control form-control-sm" name="attachment" style="max-width: 220px;">
+                <% if (user.role !== 'user') { %>
+                <label class="form-check-label d-flex align-items-center gap-1" style="font-size:0.85rem; cursor:pointer;">
+                  <input type="checkbox" class="form-check-input" name="is_internal" value="1">
+                  <i class="bi bi-eye-slash"></i> บันทึกภายใน
+                </label>
+                <% } %>
+              </div>
+              <button type="submit" class="btn btn-primary"><i class="bi bi-send me-1"></i> ส่ง</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <div class="col-lg-4">
+    <!-- Ticket Info -->
+    <div class="card mb-4">
+      <div class="card-header"><h5><i class="bi bi-info-circle me-2"></i>ข้อมูล Ticket</h5></div>
+      <div class="card-body p-0">
+        <table class="table table-sm mb-0">
+          <tbody>
+            <tr><td class="text-muted ps-3" style="width:40%;">ผู้แจ้ง</td><td><strong><%= ticket.requester_name %></strong></td></tr>
+            <tr><td class="text-muted ps-3">อีเมล</td><td><small><%= ticket.requester_email %></small></td></tr>
+            <tr><td class="text-muted ps-3">แผนก</td><td><%= ticket.requester_dept || '—' %></td></tr>
+            <tr><td class="text-muted ps-3">หมวดหมู่</td><td><%= ticket.category %></td></tr>
+            <tr><td class="text-muted ps-3">สถานที่</td><td><%= ticket.location || '—' %></td></tr>
+            <tr><td class="text-muted ps-3">ครุภัณฑ์</td><td><code><%= ticket.asset_tag || '—' %></code></td></tr>
+            <tr><td class="text-muted ps-3">ผู้รับผิดชอบ</td><td><%= ticket.assigned_name || '<em class="text-muted">ยังไม่มอบหมาย</em>' %></td></tr>
+            <tr><td class="text-muted ps-3">วันที่แจ้ง</td><td><small><%= new Date(ticket.created_at).toLocaleString('th-TH') %></small></td></tr>
+            <% if (ticket.resolved_at) { %>
+            <tr><td class="text-muted ps-3">แก้ไขเมื่อ</td><td><small><%= new Date(ticket.resolved_at).toLocaleString('th-TH') %></small></td></tr>
+            <% } %>
+            <% if (ticket.closed_at) { %>
+            <tr><td class="text-muted ps-3">ปิดงานเมื่อ</td><td><small><%= new Date(ticket.closed_at).toLocaleString('th-TH') %></small></td></tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Activity Log -->
+    <div class="card">
+      <div class="card-header"><h5><i class="bi bi-clock-history me-2"></i>ประวัติการดำเนินการ</h5></div>
+      <div class="card-body p-0">
+        <% if (activities.length === 0) { %>
+        <div class="text-center py-4">
+          <small class="text-muted">ยังไม่มีประวัติ</small>
+        </div>
+        <% } else { %>
+        <div class="p-3">
+          <% activities.forEach((activity, index) => { %>
+          <div class="d-flex gap-3 <%= index < activities.length - 1 ? 'mb-3 pb-3 border-bottom' : '' %>">
+            <div style="width:8px;height:8px;border-radius:50%;background:var(--primary);margin-top:6px;flex-shrink:0;"></div>
+            <div>
+              <small class="text-muted d-block"><%= new Date(activity.created_at).toLocaleString('th-TH', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) %></small>
+              <small><strong><%= activity.user_name %></strong> — <%= activity.details %></small>
+            </div>
+          </div>
+          <% }) %>
+        </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>

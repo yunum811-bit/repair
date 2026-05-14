@@ -1,0 +1,137 @@
+<% locals.active = 'reports'; %>
+<div class="page-header">
+  <h2><i class="bi bi-file-earmark-bar-graph"></i> รายงาน</h2>
+  <p>ออกรายงานตามเงื่อนไขที่ต้องการ พร้อม Export</p>
+</div>
+
+<!-- Filter Form -->
+<div class="card mb-4">
+  <div class="card-header"><h5><i class="bi bi-funnel me-2"></i>เงื่อนไขการค้นหา</h5></div>
+  <div class="card-body">
+    <form method="GET" class="row g-3 align-items-end">
+      <div class="col-lg-2 col-md-6">
+        <label class="form-label">จากวันที่</label>
+        <input type="date" class="form-control" name="from" value="<%= filters.from || '' %>">
+      </div>
+      <div class="col-lg-2 col-md-6">
+        <label class="form-label">ถึงวันที่</label>
+        <input type="date" class="form-control" name="to" value="<%= filters.to || '' %>">
+      </div>
+      <div class="col-lg-2 col-md-6">
+        <label class="form-label">หมวดหมู่</label>
+        <select class="form-select" name="category">
+          <option value="">ทั้งหมด</option>
+          <option value="คอมพิวเตอร์" <%= filters.category === 'คอมพิวเตอร์' ? 'selected' : '' %>>คอมพิวเตอร์</option>
+          <option value="เครือข่าย" <%= filters.category === 'เครือข่าย' ? 'selected' : '' %>>เครือข่าย</option>
+          <option value="เครื่องพิมพ์" <%= filters.category === 'เครื่องพิมพ์' ? 'selected' : '' %>>เครื่องพิมพ์</option>
+          <option value="ซอฟต์แวร์" <%= filters.category === 'ซอฟต์แวร์' ? 'selected' : '' %>>ซอฟต์แวร์</option>
+          <option value="อีเมล" <%= filters.category === 'อีเมล' ? 'selected' : '' %>>อีเมล</option>
+          <option value="อื่นๆ" <%= filters.category === 'อื่นๆ' ? 'selected' : '' %>>อื่นๆ</option>
+        </select>
+      </div>
+      <div class="col-lg-2 col-md-6">
+        <label class="form-label">สถานะ</label>
+        <select class="form-select" name="status">
+          <option value="">ทั้งหมด</option>
+          <option value="open" <%= filters.status === 'open' ? 'selected' : '' %>>เปิด</option>
+          <option value="in_progress" <%= filters.status === 'in_progress' ? 'selected' : '' %>>กำลังดำเนินการ</option>
+          <option value="resolved" <%= filters.status === 'resolved' ? 'selected' : '' %>>แก้ไขแล้ว</option>
+          <option value="closed" <%= filters.status === 'closed' ? 'selected' : '' %>>ปิดงาน</option>
+          <option value="cancelled" <%= filters.status === 'cancelled' ? 'selected' : '' %>>ยกเลิก</option>
+        </select>
+      </div>
+      <div class="col-lg-4 col-md-12">
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i> ค้นหา</button>
+          <a href="/admin/reports" class="btn btn-outline-secondary"><i class="bi bi-x-lg me-1"></i> ล้าง</a>
+          <button type="button" class="btn btn-success" onclick="exportCSV()"><i class="bi bi-file-earmark-spreadsheet me-1"></i> Export CSV</button>
+          <button type="button" class="btn btn-outline-dark" onclick="window.print()"><i class="bi bi-printer me-1"></i> พิมพ์</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Results -->
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h5><i class="bi bi-table me-2"></i>ผลลัพธ์</h5>
+    <span class="badge bg-primary rounded-pill"><%= tickets.length %> รายการ</span>
+  </div>
+  <div class="card-body p-0">
+    <% if (tickets.length === 0) { %>
+    <div class="text-center py-5">
+      <i class="bi bi-search" style="font-size: 3rem; opacity: 0.2;"></i>
+      <h5 class="mt-3 text-muted">ไม่พบข้อมูล</h5>
+      <p class="text-muted">ลองเปลี่ยนเงื่อนไขการค้นหา</p>
+    </div>
+    <% } else { %>
+    <div class="table-responsive">
+      <table class="table table-hover table-sm mb-0" id="reportTable">
+        <thead>
+          <tr>
+            <th>หมายเลข</th>
+            <th>หัวข้อ</th>
+            <th>ผู้แจ้ง</th>
+            <th>แผนก</th>
+            <th>หมวดหมู่</th>
+            <th>ความเร่งด่วน</th>
+            <th>สถานะ</th>
+            <th>ผู้รับผิดชอบ</th>
+            <th>วันที่แจ้ง</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% tickets.forEach(ticket => { %>
+          <tr>
+            <td><code><%= ticket.ticket_number %></code></td>
+            <td><small><%= ticket.title %></small></td>
+            <td><small><%= ticket.requester_name %></small></td>
+            <td><small><%= ticket.department || '—' %></small></td>
+            <td><small><%= ticket.category %></small></td>
+            <td>
+              <span class="badge bg-<%= ticket.priority === 'critical' ? 'danger' : ticket.priority === 'high' ? 'warning' : ticket.priority === 'medium' ? 'info' : 'secondary' %>" style="font-size:0.7rem;">
+                <%= ticket.priority === 'critical' ? 'เร่งด่วนมาก' : ticket.priority === 'high' ? 'สูง' : ticket.priority === 'medium' ? 'ปานกลาง' : 'ต่ำ' %>
+              </span>
+            </td>
+            <td>
+              <span class="badge bg-<%= ticket.status === 'open' ? 'primary' : ticket.status === 'in_progress' ? 'warning' : ticket.status === 'resolved' ? 'success' : ticket.status === 'closed' ? 'secondary' : 'danger' %>" style="font-size:0.7rem;">
+                <%= ticket.status === 'open' ? 'เปิด' : ticket.status === 'in_progress' ? 'กำลังดำเนินการ' : ticket.status === 'resolved' ? 'แก้ไขแล้ว' : ticket.status === 'closed' ? 'ปิดงาน' : 'ยกเลิก' %>
+              </span>
+            </td>
+            <td><small><%= ticket.assigned_name || '—' %></small></td>
+            <td><small class="text-muted"><%= new Date(ticket.created_at).toLocaleDateString('th-TH') %></small></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <div class="card-footer">
+      <small class="text-muted">แสดง <%= tickets.length %> รายการ</small>
+    </div>
+    <% } %>
+  </div>
+</div>
+
+<script>
+function exportCSV() {
+  const table = document.getElementById('reportTable');
+  if (!table) return alert('ไม่มีข้อมูลให้ export');
+
+  let csv = [];
+  const rows = table.querySelectorAll('tr');
+  rows.forEach(row => {
+    const cols = row.querySelectorAll('td, th');
+    const rowData = [];
+    cols.forEach(col => rowData.push('"' + col.textContent.trim().replace(/"/g, '""') + '"'));
+    csv.push(rowData.join(','));
+  });
+
+  const blob = new Blob(['\ufeff' + csv.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'IT_Report_' + new Date().toISOString().slice(0, 10) + '.csv';
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+</script>

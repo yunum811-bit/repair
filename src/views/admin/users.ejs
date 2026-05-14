@@ -1,0 +1,117 @@
+<% locals.active = 'users'; %>
+<div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+  <div>
+    <h2><i class="bi bi-people"></i> จัดการผู้ใช้</h2>
+    <p>จัดการบัญชีผู้ใช้ในระบบทั้งหมด</p>
+  </div>
+  <a href="/admin/users/new" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i> เพิ่มผู้ใช้ใหม่</a>
+</div>
+
+<!-- Summary -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3 col-6">
+    <div class="stat-card stat-total">
+      <div class="stat-icon"><i class="bi bi-people"></i></div>
+      <div class="stat-info">
+        <h3><%= users.length %></h3>
+        <p>ผู้ใช้ทั้งหมด</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="stat-card stat-resolved">
+      <div class="stat-icon"><i class="bi bi-person-check"></i></div>
+      <div class="stat-info">
+        <h3><%= users.filter(u => u.is_active).length %></h3>
+        <p>ใช้งานอยู่</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="stat-card stat-progress">
+      <div class="stat-icon"><i class="bi bi-wrench"></i></div>
+      <div class="stat-info">
+        <h3><%= users.filter(u => u.role === 'technician').length %></h3>
+        <p>ช่างเทคนิค</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="stat-card stat-critical">
+      <div class="stat-icon"><i class="bi bi-shield-check"></i></div>
+      <div class="stat-info">
+        <h3><%= users.filter(u => u.role === 'admin').length %></h3>
+        <p>ผู้ดูแลระบบ</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Users Table -->
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>ผู้ใช้</th>
+            <th>รหัสพนักงาน</th>
+            <th>แผนก</th>
+            <th>บทบาท</th>
+            <th>ใบแจ้งซ่อม</th>
+            <th>สถานะ</th>
+            <th style="width:100px;">จัดการ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% users.forEach(u => { %>
+          <tr class="<%= !u.is_active ? 'opacity-50' : '' %>">
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <div style="width:36px;height:36px;border-radius:50%;background:<%= u.role === 'admin' ? 'linear-gradient(135deg, #ef4444, #f97316)' : u.role === 'technician' ? 'linear-gradient(135deg, #f59e0b, #eab308)' : 'linear-gradient(135deg, #6366f1, #8b5cf6)' %>;color:white;display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:600;flex-shrink:0;">
+                  <%= u.name.charAt(0) %>
+                </div>
+                <div>
+                  <strong style="font-size:0.9rem;"><%= u.name %></strong>
+                  <small class="d-block text-muted"><%= u.email %></small>
+                </div>
+              </div>
+            </td>
+            <td><code><%= u.employee_id || '—' %></code></td>
+            <td><small><%= u.department || '—' %></small></td>
+            <td>
+              <span class="badge bg-<%= u.role === 'admin' ? 'danger' : u.role === 'technician' ? 'warning' : 'primary' %>">
+                <%= u.role === 'admin' ? 'ผู้ดูแล' : u.role === 'technician' ? 'ช่างเทคนิค' : 'ผู้ใช้' %>
+              </span>
+            </td>
+            <td>
+              <small><%= u.ticket_count %> แจ้ง</small>
+              <% if (u.assigned_count > 0) { %>
+              <small class="text-muted">/ <%= u.assigned_count %> รับงาน</small>
+              <% } %>
+            </td>
+            <td>
+              <span class="badge bg-<%= u.is_active ? 'success' : 'danger' %>" style="font-size:0.7rem;">
+                <i class="bi bi-<%= u.is_active ? 'check-circle' : 'x-circle' %> me-1"></i><%= u.is_active ? 'ใช้งาน' : 'ปิด' %>
+              </span>
+            </td>
+            <td>
+              <div class="d-flex gap-1">
+                <a href="/admin/users/<%= u.id %>/edit" class="btn btn-sm btn-outline-primary" title="แก้ไข"><i class="bi bi-pencil"></i></a>
+                <% if (u.id !== user.id) { %>
+                <form action="/admin/users/<%= u.id %>/delete" method="POST" class="d-inline" onsubmit="return confirm('ยืนยันปิดการใช้งานผู้ใช้ <%= u.name %>?')">
+                  <button type="submit" class="btn btn-sm btn-outline-danger" title="ปิดการใช้งาน"><i class="bi bi-person-x"></i></button>
+                </form>
+                <% } %>
+              </div>
+            </td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card-footer">
+    <small class="text-muted">ทั้งหมด <%= users.length %> คน</small>
+  </div>
+</div>

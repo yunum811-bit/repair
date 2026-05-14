@@ -1,0 +1,45 @@
+<div class="login-page" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0;">
+  <div class="login-container">
+    <div class="login-card">
+      <div class="login-header">
+        <i class="bi bi-tools"></i>
+        <h2>ระบบแจ้งซ่อม IT</h2>
+        <p>IT Repair Ticket System</p>
+      </div>
+
+      <% if (typeof error !== 'undefined' && error && error.length > 0) { %>
+      <div class="alert alert-danger" style="border-radius: 8px;"><i class="bi bi-exclamation-circle-fill me-2"></i><%= error %></div>
+      <% } %>
+      <% if (typeof success_msg !== 'undefined' && success_msg && success_msg.length > 0) { %>
+      <div class="alert alert-success" style="border-radius: 8px;"><i class="bi bi-check-circle-fill me-2"></i><%= success_msg %></div>
+      <% } %>
+      <% if (typeof error_msg !== 'undefined' && error_msg && error_msg.length > 0) { %>
+      <div class="alert alert-danger" style="border-radius: 8px;"><i class="bi bi-exclamation-circle-fill me-2"></i><%= error_msg %></div>
+      <% } %>
+
+      <form action="/auth/login" method="POST">
+        <div class="mb-3">
+          <label for="email" class="form-label" style="font-weight: 500; color: #374151;">อีเมล</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+            <input type="email" class="form-control" id="email" name="email" placeholder="your@email.com" required autofocus>
+          </div>
+        </div>
+        <div class="mb-4">
+          <label for="password" class="form-label" style="font-weight: 500; color: #374151;">รหัสผ่าน</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+            <input type="password" class="form-control" id="password" name="password" placeholder="••••••••" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary w-100 btn-lg">
+          <i class="bi bi-box-arrow-in-right me-1"></i> เข้าสู่ระบบ
+        </button>
+      </form>
+
+      <div class="login-footer">
+        <small class="text-muted">ติดต่อ IT Support หากต้องการสร้างบัญชี</small>
+      </div>
+    </div>
+  </div>
+</div>

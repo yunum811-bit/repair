@@ -1,0 +1,237 @@
+<% locals.active = 'dashboard'; %>
+<div class="page-header">
+  <h2><i class="bi bi-grid-1x2"></i> แดชบอร์ด</h2>
+  <p>ภาพรวมระบบแจ้งซ่อม IT — วันนี้ <%= new Date().toLocaleDateString('th-TH', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) %></p>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-xl-3 col-md-6">
+    <div class="stat-card stat-total">
+      <div class="stat-icon"><i class="bi bi-ticket-detailed"></i></div>
+      <div class="stat-info">
+        <h3><%= stats.total %></h3>
+        <p>ทั้งหมด</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-6">
+    <div class="stat-card stat-open">
+      <div class="stat-icon"><i class="bi bi-inbox"></i></div>
+      <div class="stat-info">
+        <h3><%= stats.open %></h3>
+        <p>รอดำเนินการ</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-6">
+    <div class="stat-card stat-progress">
+      <div class="stat-icon"><i class="bi bi-arrow-repeat"></i></div>
+      <div class="stat-info">
+        <h3><%= stats.in_progress %></h3>
+        <p>กำลังดำเนินการ</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-6">
+    <div class="stat-card stat-resolved">
+      <div class="stat-icon"><i class="bi bi-check-circle"></i></div>
+      <div class="stat-info">
+        <h3><%= stats.resolved %></h3>
+        <p>แก้ไขแล้ว</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<% if (user.role === 'admin' || user.role === 'technician') { %>
+<!-- Additional admin stats -->
+<% if (stats.critical > 0 || stats.today > 0) { %>
+<div class="row g-3 mb-4">
+  <% if (stats.critical > 0) { %>
+  <div class="col-xl-3 col-md-6">
+    <div class="stat-card stat-critical">
+      <div class="stat-icon"><i class="bi bi-exclamation-triangle"></i></div>
+      <div class="stat-info">
+        <h3><%= stats.critical %></h3>
+        <p>เร่งด่วนมาก</p>
+      </div>
+    </div>
+  </div>
+  <% } %>
+  <div class="col-xl-3 col-md-6">
+    <div class="stat-card stat-today">
+      <div class="stat-icon"><i class="bi bi-calendar-event"></i></div>
+      <div class="stat-info">
+        <h3><%= stats.today %></h3>
+        <p>แจ้งวันนี้</p>
+      </div>
+    </div>
+  </div>
+</div>
+<% } %>
+
+<!-- Charts -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header"><h5><i class="bi bi-pie-chart me-2"></i>ตามหมวดหมู่</h5></div>
+      <div class="card-body d-flex align-items-center justify-content-center">
+        <canvas id="categoryChart" height="260"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header"><h5><i class="bi bi-graph-up me-2"></i>แนวโน้มรายเดือน</h5></div>
+      <div class="card-body d-flex align-items-center justify-content-center">
+        <canvas id="monthlyChart" height="260"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+<% } %>
+
+<!-- My Assigned Tickets (Technician) -->
+<% if (user.role === 'technician' && myTickets.length > 0) { %>
+<div class="card mb-4">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h5><i class="bi bi-person-check me-2"></i>งานที่มอบหมายให้ฉัน</h5>
+    <span class="badge bg-primary rounded-pill"><%= myTickets.length %></span>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>หมายเลข</th>
+            <th>หัวข้อ</th>
+            <th>ผู้แจ้ง</th>
+            <th>ความเร่งด่วน</th>
+            <th>สถานะ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% myTickets.forEach(ticket => { %>
+          <tr onclick="window.location='/tickets/<%= ticket.id %>'" style="cursor:pointer">
+            <td><code><%= ticket.ticket_number %></code></td>
+            <td><%= ticket.title %></td>
+            <td><%= ticket.requester_name %></td>
+            <td><span class="badge bg-<%= ticket.priority === 'critical' ? 'danger' : ticket.priority === 'high' ? 'warning' : ticket.priority === 'medium' ? 'info' : 'secondary' %>"><%= ticket.priority === 'critical' ? 'เร่งด่วนมาก' : ticket.priority === 'high' ? 'สูง' : ticket.priority === 'medium' ? 'ปานกลาง' : 'ต่ำ' %></span></td>
+            <td><span class="badge bg-<%= ticket.status === 'open' ? 'primary' : ticket.status === 'in_progress' ? 'warning' : 'info' %>"><%= ticket.status === 'open' ? 'เปิด' : ticket.status === 'in_progress' ? 'กำลังดำเนินการ' : 'รออะไหล่' %></span></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<% } %>
+
+<!-- Recent Tickets -->
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h5><i class="bi bi-clock-history me-2"></i>ใบแจ้งซ่อมล่าสุด</h5>
+    <a href="/tickets" class="btn btn-sm btn-outline-primary">ดูทั้งหมด <i class="bi bi-arrow-right"></i></a>
+  </div>
+  <div class="card-body p-0">
+    <% if (recentTickets.length === 0) { %>
+    <div class="text-center py-5">
+      <i class="bi bi-inbox" style="font-size: 4rem;"></i>
+      <p class="text-muted mt-3 mb-3">ยังไม่มีใบแจ้งซ่อม</p>
+      <a href="/tickets/new" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i> แจ้งซ่อมใหม่</a>
+    </div>
+    <% } else { %>
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>หมายเลข</th>
+            <th>หัวข้อ</th>
+            <% if (user.role !== 'user') { %><th>ผู้แจ้ง</th><% } %>
+            <th>หมวดหมู่</th>
+            <th>ความเร่งด่วน</th>
+            <th>สถานะ</th>
+            <th>วันที่</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% recentTickets.forEach(ticket => { %>
+          <tr onclick="window.location='/tickets/<%= ticket.id %>'" style="cursor:pointer">
+            <td><code><%= ticket.ticket_number %></code></td>
+            <td><%= ticket.title %></td>
+            <% if (user.role !== 'user') { %><td><%= ticket.requester_name %></td><% } %>
+            <td><%= ticket.category %></td>
+            <td>
+              <span class="badge bg-<%= ticket.priority === 'critical' ? 'danger' : ticket.priority === 'high' ? 'warning' : ticket.priority === 'medium' ? 'info' : 'secondary' %>">
+                <%= ticket.priority === 'critical' ? 'เร่งด่วนมาก' : ticket.priority === 'high' ? 'สูง' : ticket.priority === 'medium' ? 'ปานกลาง' : 'ต่ำ' %>
+              </span>
+            </td>
+            <td>
+              <span class="badge bg-<%= ticket.status === 'open' ? 'primary' : ticket.status === 'in_progress' ? 'warning' : ticket.status === 'resolved' ? 'success' : ticket.status === 'closed' ? 'secondary' : ticket.status === 'waiting_parts' ? 'info' : 'danger' %>">
+                <%= ticket.status === 'open' ? 'เปิด' : ticket.status === 'in_progress' ? 'กำลังดำเนินการ' : ticket.status === 'resolved' ? 'แก้ไขแล้ว' : ticket.status === 'closed' ? 'ปิดงาน' : ticket.status === 'waiting_parts' ? 'รออะไหล่' : 'ยกเลิก' %>
+              </span>
+            </td>
+            <td><small class="text-muted"><%= new Date(ticket.created_at).toLocaleDateString('th-TH') %></small></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </div>
+</div>
+
+<% if (user.role === 'admin' || user.role === 'technician') { %>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const categoryData = <%- JSON.stringify(stats.categories || []) %>;
+  if (categoryData.length > 0 && document.getElementById('categoryChart')) {
+    new Chart(document.getElementById('categoryChart'), {
+      type: 'doughnut',
+      data: {
+        labels: categoryData.map(c => c.category),
+        datasets: [{
+          data: categoryData.map(c => c.count),
+          backgroundColor: ['#6366f1', '#10b981', '#0ea5e9', '#f59e0b', '#ef4444', '#8b5cf6', '#f97316', '#06b6d4'],
+          borderWidth: 0,
+          hoverOffset: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        cutout: '65%',
+        plugins: {
+          legend: { position: 'bottom', labels: { padding: 16, usePointStyle: true, pointStyle: 'circle' } }
+        }
+      }
+    });
+  }
+
+  const monthlyData = <%- JSON.stringify(stats.monthly || []) %>;
+  if (monthlyData.length > 0 && document.getElementById('monthlyChart')) {
+    new Chart(document.getElementById('monthlyChart'), {
+      type: 'bar',
+      data: {
+        labels: monthlyData.map(m => m.month),
+        datasets: [{
+          label: 'จำนวนใบแจ้งซ่อม',
+          data: monthlyData.map(m => m.count),
+          backgroundColor: 'rgba(99, 102, 241, 0.8)',
+          borderRadius: 6,
+          borderSkipped: false
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.04)' } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+  }
+});
+</script>
+<% } %>

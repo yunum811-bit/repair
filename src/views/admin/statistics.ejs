@@ -1,0 +1,273 @@
+<% locals.active = 'statistics'; %>
+<div class="page-header">
+  <h2><i class="bi bi-graph-up-arrow"></i> สถิติ</h2>
+  <p>ข้อมูลสถิติและประสิทธิภาพของระบบแจ้งซ่อม</p>
+</div>
+
+<!-- Overview Stats -->
+<div class="row g-3 mb-4">
+  <div class="col-xl-2 col-md-4 col-6">
+    <div class="stat-card stat-total">
+      <div class="stat-info text-center w-100">
+        <h3><%= stats.totalTickets %></h3>
+        <p>ทั้งหมด</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-2 col-md-4 col-6">
+    <div class="stat-card stat-open">
+      <div class="stat-info text-center w-100">
+        <h3><%= stats.openTickets %></h3>
+        <p>เปิด</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-2 col-md-4 col-6">
+    <div class="stat-card stat-progress">
+      <div class="stat-info text-center w-100">
+        <h3><%= stats.inProgressTickets %></h3>
+        <p>กำลังดำเนินการ</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-2 col-md-4 col-6">
+    <div class="stat-card stat-resolved">
+      <div class="stat-info text-center w-100">
+        <h3><%= stats.resolvedTickets %></h3>
+        <p>แก้ไขแล้ว</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-2 col-md-4 col-6">
+    <div class="stat-card" style="border-left-color: #6b7280;">
+      <div class="stat-info text-center w-100">
+        <h3><%= stats.cancelledTickets %></h3>
+        <p>ยกเลิก</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-2 col-md-4 col-6">
+    <div class="stat-card" style="border-left-color: #8b5cf6;">
+      <div class="stat-info text-center w-100">
+        <h3><%= Math.round(stats.avgResolutionTime) %><small style="font-size:0.5em;"> ชม.</small></h3>
+        <p>เวลาเฉลี่ยแก้ไข</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row 1 -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header"><h5><i class="bi bi-pie-chart me-2"></i>ตามสถานะ</h5></div>
+      <div class="card-body d-flex align-items-center justify-content-center">
+        <canvas id="statusChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header"><h5><i class="bi bi-exclamation-diamond me-2"></i>ตามความเร่งด่วน</h5></div>
+      <div class="card-body d-flex align-items-center justify-content-center">
+        <canvas id="priorityChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header"><h5><i class="bi bi-tag me-2"></i>ตามหมวดหมู่</h5></div>
+      <div class="card-body d-flex align-items-center justify-content-center">
+        <canvas id="categoryChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row 2 -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-8">
+    <div class="card h-100">
+      <div class="card-header"><h5><i class="bi bi-graph-up me-2"></i>แนวโน้มรายเดือน (12 เดือนล่าสุด)</h5></div>
+      <div class="card-body">
+        <canvas id="monthlyChart" height="130"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header"><h5><i class="bi bi-building me-2"></i>ตามแผนก</h5></div>
+      <div class="card-body">
+        <canvas id="deptChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Technician Performance -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-8">
+    <div class="card h-100">
+      <div class="card-header"><h5><i class="bi bi-trophy me-2"></i>ประสิทธิภาพช่างเทคนิค</h5></div>
+      <div class="card-body p-0">
+        <% if (stats.topTechnicians.length === 0) { %>
+        <div class="text-center py-5">
+          <i class="bi bi-people" style="font-size: 2.5rem; opacity: 0.2;"></i>
+          <p class="text-muted mt-2">ยังไม่มีข้อมูล</p>
+        </div>
+        <% } else { %>
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr>
+                <th>ชื่อ</th>
+                <th>งานทั้งหมด</th>
+                <th>แก้ไขแล้ว</th>
+                <th>อัตราสำเร็จ</th>
+                <th>เวลาเฉลี่ย</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% stats.topTechnicians.forEach(tech => { %>
+              <tr>
+                <td><strong><%= tech.name %></strong></td>
+                <td><%= tech.total_assigned %></td>
+                <td><span class="text-success fw-bold"><%= tech.resolved %></span></td>
+                <td>
+                  <% const rate = tech.total_assigned > 0 ? Math.round((tech.resolved / tech.total_assigned) * 100) : 0; %>
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="progress flex-grow-1" style="height: 8px;">
+                      <div class="progress-bar bg-<%= rate >= 80 ? 'success' : rate >= 50 ? 'warning' : 'danger' %>" style="width: <%= rate %>%"></div>
+                    </div>
+                    <small class="fw-bold"><%= rate %>%</small>
+                  </div>
+                </td>
+                <td><%= tech.avg_hours ? Math.round(tech.avg_hours) + ' ชม.' : '—' %></td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card mb-4">
+      <div class="card-header"><h5><i class="bi bi-envelope me-2"></i>สถิติอีเมล</h5></div>
+      <div class="card-body p-0">
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-send me-2 text-muted"></i>ส่งทั้งหมด</span>
+            <span class="badge bg-primary rounded-pill"><%= stats.emailStats.total %></span>
+          </li>
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-check-circle me-2 text-success"></i>สำเร็จ</span>
+            <span class="badge bg-success rounded-pill"><%= stats.emailStats.sent %></span>
+          </li>
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-x-circle me-2 text-danger"></i>ล้มเหลว</span>
+            <span class="badge bg-danger rounded-pill"><%= stats.emailStats.failed %></span>
+          </li>
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-skip-forward me-2 text-secondary"></i>จำลอง</span>
+            <span class="badge bg-secondary rounded-pill"><%= stats.emailStats.simulated %></span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="card">
+  <div class="card-header"><h5><i class="bi bi-clock-history me-2"></i>กิจกรรมล่าสุด</h5></div>
+  <div class="card-body p-0">
+    <% if (stats.recentActivity.length === 0) { %>
+    <div class="text-center py-5">
+      <i class="bi bi-clock" style="font-size: 2.5rem; opacity: 0.2;"></i>
+      <p class="text-muted mt-2">ยังไม่มีกิจกรรม</p>
+    </div>
+    <% } else { %>
+    <div class="table-responsive">
+      <table class="table table-sm table-hover mb-0">
+        <thead><tr><th>เวลา</th><th>ผู้ใช้</th><th>Ticket</th><th>กิจกรรม</th></tr></thead>
+        <tbody>
+          <% stats.recentActivity.forEach(act => { %>
+          <tr>
+            <td><small class="text-muted"><%= new Date(act.created_at).toLocaleString('th-TH', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) %></small></td>
+            <td><strong><%= act.user_name || '—' %></strong></td>
+            <td><code><%= act.ticket_number || '—' %></code></td>
+            <td><small><%= act.details %></small></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const statusData = <%- JSON.stringify(stats.byStatus) %>;
+  const priorityData = <%- JSON.stringify(stats.byPriority) %>;
+  const categoryData = <%- JSON.stringify(stats.byCategory) %>;
+  const monthlyData = <%- JSON.stringify(stats.monthlyTrend) %>;
+  const deptData = <%- JSON.stringify(stats.byDepartment) %>;
+
+  const chartDefaults = { responsive: true, plugins: { legend: { position: 'bottom', labels: { padding: 12, usePointStyle: true, pointStyle: 'circle', font: { size: 11 } } } } };
+
+  const statusColors = { 'open': '#6366f1', 'in_progress': '#f59e0b', 'waiting_parts': '#0ea5e9', 'resolved': '#10b981', 'closed': '#6b7280', 'cancelled': '#ef4444' };
+  const statusLabels = { 'open': 'เปิด', 'in_progress': 'กำลังดำเนินการ', 'waiting_parts': 'รออะไหล่', 'resolved': 'แก้ไขแล้ว', 'closed': 'ปิดงาน', 'cancelled': 'ยกเลิก' };
+  const priorityColors = { 'low': '#6b7280', 'medium': '#0ea5e9', 'high': '#f59e0b', 'critical': '#ef4444' };
+  const priorityLabels = { 'low': 'ต่ำ', 'medium': 'ปานกลาง', 'high': 'สูง', 'critical': 'เร่งด่วนมาก' };
+
+  if (statusData.length > 0) {
+    new Chart(document.getElementById('statusChart'), {
+      type: 'doughnut',
+      data: { labels: statusData.map(s => statusLabels[s.status] || s.status), datasets: [{ data: statusData.map(s => s.count), backgroundColor: statusData.map(s => statusColors[s.status]), borderWidth: 0, hoverOffset: 6 }] },
+      options: { ...chartDefaults, cutout: '60%' }
+    });
+  }
+
+  if (priorityData.length > 0) {
+    new Chart(document.getElementById('priorityChart'), {
+      type: 'doughnut',
+      data: { labels: priorityData.map(p => priorityLabels[p.priority] || p.priority), datasets: [{ data: priorityData.map(p => p.count), backgroundColor: priorityData.map(p => priorityColors[p.priority]), borderWidth: 0, hoverOffset: 6 }] },
+      options: { ...chartDefaults, cutout: '60%' }
+    });
+  }
+
+  if (categoryData.length > 0) {
+    new Chart(document.getElementById('categoryChart'), {
+      type: 'doughnut',
+      data: { labels: categoryData.map(c => c.category), datasets: [{ data: categoryData.map(c => c.count), backgroundColor: ['#6366f1', '#10b981', '#0ea5e9', '#f59e0b', '#ef4444', '#8b5cf6', '#f97316', '#06b6d4', '#ec4899'], borderWidth: 0, hoverOffset: 6 }] },
+      options: { ...chartDefaults, cutout: '60%' }
+    });
+  }
+
+  if (monthlyData.length > 0) {
+    new Chart(document.getElementById('monthlyChart'), {
+      type: 'line',
+      data: {
+        labels: monthlyData.map(m => m.month),
+        datasets: [
+          { label: 'แจ้งซ่อม', data: monthlyData.map(m => m.created), borderColor: '#6366f1', backgroundColor: 'rgba(99,102,241,0.1)', fill: true, tension: 0.4, pointRadius: 4, pointHoverRadius: 6 },
+          { label: 'แก้ไขแล้ว', data: monthlyData.map(m => m.resolved), borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.1)', fill: true, tension: 0.4, pointRadius: 4, pointHoverRadius: 6 }
+        ]
+      },
+      options: { responsive: true, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.04)' } }, x: { grid: { display: false } } } }
+    });
+  }
+
+  if (deptData.length > 0) {
+    new Chart(document.getElementById('deptChart'), {
+      type: 'bar',
+      data: { labels: deptData.map(d => d.department), datasets: [{ label: 'จำนวน', data: deptData.map(d => d.count), backgroundColor: 'rgba(99,102,241,0.8)', borderRadius: 6, borderSkipped: false }] },
+      options: { responsive: true, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.04)' } }, y: { grid: { display: false } } } }
+    });
+  }
+});
+</script>

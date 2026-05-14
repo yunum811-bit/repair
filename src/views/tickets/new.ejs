@@ -1,0 +1,132 @@
+<% locals.active = 'new-ticket'; %>
+<div class="page-header">
+  <h2><i class="bi bi-plus-circle"></i> แจ้งซ่อมใหม่</h2>
+  <p>กรอกข้อมูลเพื่อแจ้งปัญหาให้ทีม IT ดำเนินการ</p>
+</div>
+
+<div class="row">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header">
+        <h5><i class="bi bi-pencil-square me-2"></i>รายละเอียดการแจ้งซ่อม</h5>
+      </div>
+      <div class="card-body">
+        <form action="/tickets" method="POST" enctype="multipart/form-data" id="ticketForm">
+          <div class="mb-4">
+            <label for="title" class="form-label">หัวข้อปัญหา <span class="text-danger">*</span></label>
+            <input type="text" class="form-control form-control-lg" id="title" name="title" placeholder="เช่น คอมพิวเตอร์เปิดไม่ติด, อินเทอร์เน็ตใช้ไม่ได้" required>
+            <div class="form-text">ระบุหัวข้อให้กระชับและชัดเจน</div>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label for="category" class="form-label">หมวดหมู่ <span class="text-danger">*</span></label>
+              <select class="form-select" id="category" name="category" required>
+                <option value="">-- เลือกหมวดหมู่ --</option>
+                <option value="คอมพิวเตอร์">💻 คอมพิวเตอร์ / โน้ตบุ๊ก</option>
+                <option value="เครือข่าย">🌐 เครือข่าย / อินเทอร์เน็ต</option>
+                <option value="เครื่องพิมพ์">🖨️ เครื่องพิมพ์ / สแกนเนอร์</option>
+                <option value="ซอฟต์แวร์">📀 ซอฟต์แวร์ / โปรแกรม</option>
+                <option value="อีเมล">📧 อีเมล / ระบบสื่อสาร</option>
+                <option value="โทรศัพท์">📱 โทรศัพท์ / VoIP</option>
+                <option value="เซิร์ฟเวอร์">🖥️ เซิร์ฟเวอร์ / ระบบ</option>
+                <option value="ความปลอดภัย">🔒 ความปลอดภัย / Security</option>
+                <option value="อื่นๆ">📋 อื่นๆ</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label for="priority" class="form-label">ความเร่งด่วน</label>
+              <select class="form-select" id="priority" name="priority">
+                <option value="low">🟢 ต่ำ — ไม่เร่งด่วน ทำได้ภายหลัง</option>
+                <option value="medium" selected>🟡 ปานกลาง — ใช้งานได้บางส่วน</option>
+                <option value="high">🟠 สูง — กระทบการทำงานมาก</option>
+                <option value="critical">🔴 เร่งด่วนมาก — ใช้งานไม่ได้เลย</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label for="description" class="form-label">รายละเอียดปัญหา <span class="text-danger">*</span></label>
+            <textarea class="form-control" id="description" name="description" rows="5" placeholder="อธิบายปัญหาที่พบ:&#10;- อาการที่เกิดขึ้น&#10;- เกิดขึ้นเมื่อไหร่&#10;- ทำอะไรก่อนหน้าที่จะเกิดปัญหา&#10;- ลองแก้ไขอะไรไปบ้าง" required></textarea>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label for="location" class="form-label"><i class="bi bi-geo-alt me-1"></i>สถานที่ / ห้อง</label>
+              <input type="text" class="form-control" id="location" name="location" placeholder="เช่น ชั้น 3 ห้อง 301, อาคาร B">
+            </div>
+            <div class="col-md-6">
+              <label for="asset_tag" class="form-label"><i class="bi bi-upc-scan me-1"></i>หมายเลขครุภัณฑ์</label>
+              <input type="text" class="form-control" id="asset_tag" name="asset_tag" placeholder="เช่น PC-2024-001 (ถ้ามี)">
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label for="attachment" class="form-label"><i class="bi bi-paperclip me-1"></i>แนบไฟล์</label>
+            <input type="file" class="form-control" id="attachment" name="attachment" accept="image/*,.pdf,.doc,.docx,.xlsx">
+            <div class="form-text">รองรับ: รูปภาพ, PDF, Word, Excel (ขนาดไม่เกิน 5MB)</div>
+          </div>
+
+          <hr class="my-4">
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary btn-lg px-4">
+              <i class="bi bi-send me-1"></i> ส่งใบแจ้งซ่อม
+            </button>
+            <a href="/tickets" class="btn btn-outline-secondary btn-lg px-4">ยกเลิก</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card mb-4" style="border-left: 4px solid var(--primary);">
+      <div class="card-header"><h5><i class="bi bi-lightbulb me-2"></i>คำแนะนำ</h5></div>
+      <div class="card-body">
+        <div class="d-flex align-items-start mb-3">
+          <i class="bi bi-check-circle-fill text-success me-2 mt-1"></i>
+          <small>ระบุหัวข้อให้ชัดเจนและกระชับ</small>
+        </div>
+        <div class="d-flex align-items-start mb-3">
+          <i class="bi bi-check-circle-fill text-success me-2 mt-1"></i>
+          <small>อธิบายอาการที่พบอย่างละเอียด</small>
+        </div>
+        <div class="d-flex align-items-start mb-3">
+          <i class="bi bi-check-circle-fill text-success me-2 mt-1"></i>
+          <small>ระบุสถานที่ให้ชัดเจนเพื่อให้ช่างหาได้ง่าย</small>
+        </div>
+        <div class="d-flex align-items-start mb-3">
+          <i class="bi bi-check-circle-fill text-success me-2 mt-1"></i>
+          <small>แนบรูปภาพหน้าจอ error ถ้าเป็นไปได้</small>
+        </div>
+        <div class="d-flex align-items-start">
+          <i class="bi bi-check-circle-fill text-success me-2 mt-1"></i>
+          <small>เลือกความเร่งด่วนให้เหมาะสมกับสถานการณ์</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="border-left: 4px solid var(--secondary);">
+      <div class="card-header"><h5><i class="bi bi-info-circle me-2"></i>ขั้นตอนหลังแจ้งซ่อม</h5></div>
+      <div class="card-body">
+        <div class="d-flex align-items-start mb-3">
+          <span class="badge bg-primary rounded-circle me-2" style="width:24px;height:24px;line-height:16px;">1</span>
+          <small>ระบบส่งแจ้งเตือนไปยังทีม IT ทันที</small>
+        </div>
+        <div class="d-flex align-items-start mb-3">
+          <span class="badge bg-primary rounded-circle me-2" style="width:24px;height:24px;line-height:16px;">2</span>
+          <small>ช่างเทคนิครับงานและเริ่มดำเนินการ</small>
+        </div>
+        <div class="d-flex align-items-start mb-3">
+          <span class="badge bg-primary rounded-circle me-2" style="width:24px;height:24px;line-height:16px;">3</span>
+          <small>คุณจะได้รับอีเมลแจ้งเตือนทุกครั้งที่มีอัปเดต</small>
+        </div>
+        <div class="d-flex align-items-start">
+          <span class="badge bg-primary rounded-circle me-2" style="width:24px;height:24px;line-height:16px;">4</span>
+          <small>เมื่อแก้ไขเสร็จ สถานะจะเปลี่ยนเป็น "แก้ไขแล้ว"</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
